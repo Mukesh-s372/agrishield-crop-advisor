@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AgriShield AI | Team Byteforce-4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../CSS%20code/index-%20CSS.css" />
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header class="topbar">
+    <div class="brand">🌾 AgriShield <span>AI</span></div>
+    <nav aria-label="Main navigation">
+      <a href="#weather" data-i18n="navWeather">Weather</a>
+      <a href="#soil" data-i18n="navSoil">Soil Water</a>
+      <a href="#disease" data-i18n="navDisease">Crop Disease</a>
+      <a href="#chat" data-i18n="navChat">AI Chat</a>
+      <a href="#prices" data-i18n="navPrices">Market Prices</a>
+    </nav>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button id="langEnBtn" type="button" class="lang-btn active">EN</button>
+        <button id="langTeBtn" type="button" class="lang-btn">తెలుగు</button>
+      </div>
+      <button id="settingsBtn" type="button" class="btn-settings" data-i18n="settingsBtn">Keys (Optional)</button>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-badges">
+      <span class="hero-badge" data-i18n="heroBadge1">Andhra Pradesh Ready</span>
+      <span class="hero-badge" data-i18n="heroBadge2">Soil, Leaf &amp; Fruit Photo AI</span>
+      <span class="hero-badge" data-i18n="heroBadge3">Vijayawada Mandi Rates</span>
+    </div>
+    <h1 data-i18n="heroTitle">Your all-in-one AI farming assistant</h1>
+    <p data-i18n="heroSubtitle">Find the crop disease and how fast it spreads from leaf and fruit photos, check soil dryness and when to water by photo, track Andhra Pradesh weather, and compare live market prices.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#disease" data-i18n="heroCtaLeaf">Scan Leaf &amp; Fruit Disease</a>
+      <a class="btn btn-hero-alt" href="#soil" data-i18n="heroCtaSoil">Check Soil Dryness</a>
+      <a class="btn btn-hero-alt" href="#prices" data-i18n="heroCtaPrices">Vijayawada Prices</a>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- ============ OPTIONAL API KEYS SETTINGS ============ -->
+    <section id="settingsPanel" class="card settings-card hidden" aria-label="Optional API Settings">
+      <div class="settings-head">
+        <h2 data-i18n="settingsTitle">Optional AI &amp; Live Market Keys</h2>
+        <button id="closeSettingsBtn" type="button" class="btn btn-light" data-i18n="closeBtn">Close</button>
+      </div>
+      <p class="muted" data-i18n="settingsDesc">
+        AgriShield works immediately with no API key! If you have free keys, paste them here (saved only in your browser) to unlock Gemini Vision AI and live Agmarknet mandi sync.
+      </p>
+      <div class="settings-grid">
+        <div>
+          <label for="geminiKeyInput" class="field-label" data-i18n="geminiKeyLabel">Gemini API Key (optional — for deep Vision AI &amp; chat)</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <div>
+          <label for="agmarkKeyInput" class="field-label" data-i18n="agmarkKeyLabel">data.gov.in API Key (optional — for live Agmarknet rates)</label>
+          <input id="agmarkKeyInput" type="password" placeholder="579b464db66ec23bdd000001..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="row">
+        <button id="saveKeysBtn" type="button" class="btn" data-i18n="saveKeysBtn">Save Keys</button>
+        <button id="clearKeysBtn" type="button" class="btn btn-light" data-i18n="clearKeysBtn">Clear Keys</button>
+        <span id="settingsStatus" class="note" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- ============ 1. WEATHER + AP LOCATIONS + IRRIGATION ============ -->
+    <section id="weather" class="card">
+      <div class="card-header-row">
+        <h2 data-i18n="weatherTitle">Built-in Andhra Pradesh Weather &amp; Irrigation</h2>
+        <span id="weatherConditionPill" class="status-pill">Loading…</span>
+      </div>
+
+      <div class="row">
+        <input id="cityInput" type="text" aria-label="Village or city name" placeholder="Enter AP town / city (e.g. Vijayawada, Guntur)" value="Vijayawada" />
+        <button id="cityBtn" type="button" class="btn" data-i18n="getWeatherBtn">Get weather</button>
+        <button id="gpsBtn" type="button" class="btn btn-light" data-i18n="gpsBtn">Use my location</button>
+      </div>
+
+      <div class="ap-bar">
+        <span class="ap-bar-label" data-i18n="apQuickLabel">Andhra Pradesh quick locations:</span>
+        <div class="chips" id="apCityChips">
+          <button type="button" class="chip ap-chip active" data-city="Vijayawada">Vijayawada</button>
+          <button type="button" class="chip ap-chip" data-city="Guntur">Guntur</button>
+          <button type="button" class="chip ap-chip" data-city="Visakhapatnam">Visakhapatnam</button>
+          <button type="button" class="chip ap-chip" data-city="Tirupati">Tirupati</button>
+          <button type="button" class="chip ap-chip" data-city="Kurnool">Kurnool</button>
+          <button type="button" class="chip ap-chip" data-city="Rajahmundry">Rajahmundry</button>
+          <button type="button" class="chip ap-chip" data-city="Nellore">Nellore</button>
+          <button type="button" class="chip ap-chip" data-city="Anantapur">Anantapur</button>
+        </div>
+      </div>
+
+      <div id="weatherBox" class="weather-box" aria-live="polite">Loading weather…</div>
+      <div id="forecastBox" class="forecast-grid" aria-live="polite"></div>
+
+      <div class="row">
+        <label for="cropSelect" data-i18n="cropLabel">Your crop:</label>
+        <select id="cropSelect">
+          <option value="rice">Rice (Paddy)</option>
+          <option value="chilli">Chilli (Mirchi)</option>
+          <option value="cotton">Cotton</option>
+          <option value="tomato" selected>Tomato</option>
+          <option value="groundnut">Groundnut</option>
+          <option value="maize">Maize</option>
+          <option value="sugarcane">Sugarcane</option>
+          <option value="wheat">Wheat</option>
+        </select>
+        <label for="soilSelect" data-i18n="soilLabel">Soil:</label>
+        <select id="soilSelect">
+          <option value="sandy">Sandy (drains fast)</option>
+          <option value="loam" selected>Loam</option>
+          <option value="clay">Clay (holds water)</option>
+          <option value="black">Black Cotton Soil</option>
+          <option value="red">Red Soil</option>
+        </select>
+      </div>
+
+      <div id="adviceBox" class="advice" aria-live="polite">Advice will appear here.</div>
+    </section>
+
+    <!-- ============ 2. SOIL WATER CHECK (PHOTO + WEATHER) ============ -->
+    <section id="soil" class="card">
+      <div class="card-header-row">
+        <h2 data-i18n="soilCheckTitle">Soil Photo Water Check</h2>
+        <span id="soilModeBadge" class="mode-pill" data-i18n="soilModeLocal">Photo + Weather Engine</span>
+      </div>
+      <p class="muted" data-i18n="soilCheckDesc">
+        Upload or snap a close-up photo of your field soil. We read the dryness level, tell you how dry the soil is, and give you a clear time and amount to water your crop.
+      </p>
+      <p class="note" data-i18n="soilTip">Best photo: fill the frame with soil, take it in daylight with no shadow, and avoid flash. After the result, tap the feedback button so the reading gets better for your soil.</p>
+
+      <label for="soilFile" class="file-box">
+        <span class="file-box-title" data-i18n="soilUploadLabel">Choose or capture a soil photo</span>
+        <span class="file-box-sub" data-i18n="uploadSub">Supports JPG, PNG, WebP</span>
+      </label>
+      <input id="soilFile" type="file" accept="image/*" capture="environment" class="file-input" />
+
+      <div class="disease-grid">
+        <div>
+          <img id="soilPreview" alt="Soil preview" class="leaf-preview hidden" />
+        </div>
+        <div>
+          <div id="soilResult" class="result" aria-live="polite" data-i18n="soilEmpty">No soil photo yet. Upload one to check if irrigation is needed.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. CROP DISEASE (LEAF + FRUIT) + SPREAD ============ -->
+    <section id="disease" class="card">
+      <div class="card-header-row">
+        <h2 data-i18n="diseaseTitle">AI Crop Disease, Spread &amp; Crop-Saving Plan</h2>
+        <span id="leafModeBadge" class="mode-pill">On-Device Vision (trained models)</span>
+      </div>
+      <p class="muted" data-i18n="diseaseDesc">
+        Upload a crop leaf photo, a fruit photo, or both. Get the likely disease, how it spreads and how fast it can reach the rest of your crop, plus step-by-step actions to stop it.
+      </p>
+
+      <div class="upload-pair">
+        <div>
+          <label for="leafFile" class="file-box">
+            <span class="file-box-title" data-i18n="leafUploadLabel">Leaf photo — choose or capture</span>
+            <span class="file-box-sub" data-i18n="uploadSub">Supports JPG, PNG, WebP</span>
+          </label>
+          <input id="leafFile" type="file" accept="image/*" capture="environment" class="file-input" />
+        </div>
+        <div>
+          <label for="fruitFile" class="file-box">
+            <span class="file-box-title" data-i18n="fruitUploadLabel">Fruit photo — choose or capture</span>
+            <span class="file-box-sub" data-i18n="uploadSub">Supports JPG, PNG, WebP</span>
+          </label>
+          <input id="fruitFile" type="file" accept="image/*" capture="environment" class="file-input" />
+        </div>
+      </div>
+
+      <div class="disease-grid">
+        <div class="preview-stack">
+          <img id="leafPreview" alt="Leaf preview" class="leaf-preview hidden" />
+          <img id="fruitPreview" alt="Fruit preview" class="leaf-preview hidden" />
+        </div>
+        <div>
+          <div id="diseaseResult" class="result" aria-live="polite" data-i18n="leafEmpty">No leaf or fruit image yet. Upload a photo to find the disease and its spread.</div>
+        </div>
+      </div>
+      <p id="modeNote" class="note"></p>
+    </section>
+
+    <!-- ============ 4. AI CHATBOT ============ -->
+    <section id="chat" class="card">
+      <div class="card-header-row">
+        <h2 data-i18n="chatTitle">AI Farming &amp; Market Chatbot</h2>
+        <span id="chatModeBadge" class="mode-pill">Smart Assistant</span>
+      </div>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+      <div class="chips" id="chips">
+        <button type="button" class="chip chat-chip" data-chip="waterToday">Should I water today?</button>
+        <button type="button" class="chip chat-chip" data-chip="vijayawadaPrice">Tomato price in Vijayawada?</button>
+        <button type="button" class="chip chat-chip" data-chip="stopSpread">How to stop leaf disease spread?</button>
+        <button type="button" class="chip chat-chip" data-chip="soilNeed">Does my soil need water?</button>
+        <button type="button" class="chip chat-chip" data-chip="rainTomorrow">Will it rain tomorrow?</button>
+        <button type="button" class="chip chat-chip" data-chip="howMuchRice">How much water for rice?</button>
+      </div>
+      <form id="chatForm" class="row">
+        <input id="chatInput" type="text" aria-label="Ask about irrigation, leaf disease, soil, or market prices" placeholder="Ask about irrigation, diseases, or Vijayawada prices…" autocomplete="off" />
+        <button class="btn" type="submit" data-i18n="sendBtn">Send</button>
+      </form>
+    </section>
+
+    <!-- ============ 5. MARKET PRICES (VIJAYAWADA & OTHER PLACES) ============ -->
+    <section id="prices" class="card">
+      <div class="card-header-row">
+        <h2 data-i18n="pricesTitle">Crop Market Prices (Vijayawada &amp; Mandis)</h2>
+        <span id="priceSourceBadge" class="mode-pill">Reference Mandi Rates</span>
+      </div>
+
+      <div id="vijayawadaSpotlight" class="spotlight-strip" aria-live="polite"></div>
+
+      <div class="row">
+        <input id="priceSearch" type="text" aria-label="Search crop or market" placeholder="Search crop or city (e.g. tomato, Vijayawada, Guntur)" />
+        <button id="sortBtn" type="button" class="btn btn-light" data-i18n="sortBtn">Sort by price ↓</button>
+        <button id="refreshPricesBtn" type="button" class="btn" data-i18n="syncPricesBtn">Sync Live Prices</button>
+      </div>
+
+      <div class="chips" id="regionFilters">
+        <button type="button" class="chip region-chip active" data-region="all" data-i18n="filterAll">All Places</button>
+        <button type="button" class="chip region-chip" data-region="ap" data-i18n="filterAP">Andhra Pradesh</button>
+        <button type="button" class="chip region-chip" data-region="vijayawada" data-i18n="filterVja">Vijayawada Only</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thCrop">Crop</th>
+              <th data-i18n="thMarket">Market</th>
+              <th data-i18n="thPrice">Price (₹/quintal)</th>
+              <th data-i18n="thTrend">Trend</th>
+            </tr>
+          </thead>
+          <tbody id="priceBody"></tbody>
+        </table>
+      </div>
+      <p id="priceNote" class="note" data-i18n="priceNoteDefault">
+        Showing reference Andhra Pradesh &amp; India mandi rates. Add a free data.gov.in API key in Keys (Optional) to pull live daily Agmarknet prices.
+      </p>
+    </section>
+
+  </main>
+
+  <footer data-i18n="footerText">
+    Built by Team Byteforce-4 for the 1M1B Hackathon · AgriShield AI
+  </footer>
+
+  <!-- Teachable Machine libraries (optional if DISEASE_MODEL_URL is set) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+  <script src="../JS%20script/leaf-model.js"></script>
+  <script src="../JS%20script/fruit-model.js"></script>
+  <script src="../JS%20script/index-%20JS.js"></script>
+</body>
+</html>
